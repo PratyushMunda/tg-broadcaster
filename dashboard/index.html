@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VC Broadcaster — Admin Dashboard</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ── Login Screen ── -->
+<div id="login-screen" class="screen">
+  <div class="login-box">
+    <div class="login-logo">📡</div>
+    <h1>VC Broadcaster</h1>
+    <p class="login-sub">Admin Dashboard</p>
+    <form id="login-form">
+      <input type="password" id="login-password" placeholder="Dashboard Password" autocomplete="current-password" required>
+      <button type="submit">Login</button>
+    </form>
+    <p id="login-error" class="error hidden"></p>
+  </div>
+</div>
+
+<!-- ── Dashboard Screen ── -->
+<div id="dashboard-screen" class="screen hidden">
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">📡 VC Broadcaster</div>
+    <nav>
+      <button class="nav-btn active" data-section="overview">📊 Overview</button>
+      <button class="nav-btn" data-section="accounts">👤 Accounts</button>
+      <button class="nav-btn" data-section="messages">💬 Messages</button>
+      <button class="nav-btn" data-section="blacklist">🚫 Blacklist</button>
+      <button class="nav-btn" data-section="settings">⚙️ Settings</button>
+      <button class="nav-btn" data-section="history">📜 History</button>
+      <button class="nav-btn" data-section="security">🔑 Security</button>
+    </nav>
+    <button id="logout-btn" class="logout-btn">Logout</button>
+  </aside>
+
+  <!-- Main content -->
+  <main class="main-content">
+
+    <!-- Overview -->
+    <section id="section-overview" class="section">
+      <h2>Overview</h2>
+      <div class="stat-grid">
+        <div class="stat-card"><div class="stat-num" id="stat-accounts">—</div><div class="stat-label">Accounts</div></div>
+        <div class="stat-card"><div class="stat-num" id="stat-connected">—</div><div class="stat-label">Connected</div></div>
+        <div class="stat-card"><div class="stat-num" id="stat-messages">—</div><div class="stat-label">Messages</div></div>
+        <div class="stat-card" id="stat-broadcast-card"><div class="stat-num" id="stat-broadcast">Idle</div><div class="stat-label">Broadcast</div></div>
+      </div>
+
+      <div class="overview-grid">
+        <div class="card">
+          <h3>Active Account</h3>
+          <p id="ov-active-account">—</p>
+        </div>
+        <div class="card">
+          <h3>Selected Live</h3>
+          <p id="ov-live">—</p>
+        </div>
+        <div class="card">
+          <h3>Selected Message</h3>
+          <p id="ov-message">—</p>
+        </div>
+        <div class="card">
+          <h3>Last Broadcast</h3>
+          <p id="ov-last-broadcast">—</p>
+        </div>
+      </div>
+
+      <button class="btn-primary" onclick="refreshStatus()">Refresh</button>
+      <button class="btn-danger" id="abort-btn" onclick="abortBroadcast()">Abort Broadcast</button>
+    </section>
+
+    <!-- Accounts -->
+    <section id="section-accounts" class="section hidden">
+      <h2>Accounts</h2>
+      <table class="data-table" id="accounts-table">
+        <thead><tr><th>#</th><th>Label</th><th>Phone</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody id="accounts-tbody"></tbody>
+      </table>
+      <button class="btn-secondary" onclick="loadAccounts()">Refresh</button>
+    </section>
+
+    <!-- Messages -->
+    <section id="section-messages" class="section hidden">
+      <h2>Messages</h2>
+      <table class="data-table" id="messages-table">
+        <thead><tr><th>Name</th><th>Type</th><th>Preview</th><th>Actions</th></tr></thead>
+        <tbody id="messages-tbody"></tbody>
+      </table>
+      <button class="btn-secondary" onclick="loadMessages()">Refresh</button>
+    </section>
+
+    <!-- Blacklist -->
+    <section id="section-blacklist" class="section hidden">
+      <h2>Blacklist</h2>
+      <div class="row-flex">
+        <input type="text" id="blacklist-input" placeholder="Telegram User ID" style="width:180px">
+        <button class="btn-primary" onclick="addBlacklist()">Add</button>
+      </div>
+      <ul id="blacklist-list" class="simple-list"></ul>
+      <button class="btn-secondary" onclick="loadBlacklist()">Refresh</button>
+    </section>
+
+    <!-- Settings -->
+    <section id="section-settings" class="section hidden">
+      <h2>Settings</h2>
+      <div class="card settings-card">
+        <label>Delay Min (seconds)</label>
+        <input type="number" id="set-delay-min" min="1" max="60">
+        <label>Delay Max (seconds)</label>
+        <input type="number" id="set-delay-max" min="1" max="300">
+        <label class="row-flex">
+          <span>Auto Live Monitor</span>
+          <input type="checkbox" id="set-autolive" style="width:20px;height:20px;">
+        </label>
+        <label class="row-flex">
+          <span>Reverse Mode</span>
+          <input type="checkbox" id="set-reverse-mode" style="width:20px;height:20px;">
+        </label>
+        <label class="row-flex">
+          <span>Binary Search Mode</span>
+          <input type="checkbox" id="set-binary-search-mode" style="width:20px;height:20px;">
+        </label>
+        <label>Broadcast Mode</label>
+        <select id="set-broadcast-mode" onchange="toggleBroadcastModeWarning()">
+          <option value="single">Single Account (Recommended)</option>
+          <option value="round_robin">Round Robin</option>
+        </select>
+        <p id="broadcast-mode-warning" class="hint warning hidden">Round Robin may reduce delivery rates because Telegram entities are account-specific.</p>
+        <button class="btn-primary" onclick="saveSettings()">Save Settings</button>
+        <p id="settings-msg" class="msg hidden"></p>
+      </div>
+    </section>
+
+    <!-- History -->
+    <section id="section-history" class="section hidden">
+      <h2>Broadcast History</h2>
+      <table class="data-table">
+        <thead><tr><th>Time</th><th>Account</th><th>Live</th><th>Sent</th><th>Failed</th><th>Skipped</th><th>Already Contacted</th><th>Duration</th></tr></thead>
+        <tbody id="history-tbody"></tbody>
+      </table>
+      <button class="btn-secondary" onclick="loadHistory()">Refresh</button>
+    </section>
+
+    <!-- Security -->
+    <section id="section-security" class="section hidden">
+      <h2>Security</h2>
+      <div class="card settings-card">
+        <h3>Change Bot Password</h3>
+        <p class="hint">The Telegram bot requires this password before responding to anyone.</p>
+        <input type="password" id="bot-pwd-new" placeholder="New Bot Password">
+        <button class="btn-primary" onclick="changeBotPassword()">Set Bot Password</button>
+        <p id="bot-pwd-msg" class="msg hidden"></p>
+      </div>
+      <div class="card settings-card" style="margin-top:16px">
+        <h3>Change Dashboard Password</h3>
+        <input type="password" id="dash-pwd-current" placeholder="Current Dashboard Password">
+        <input type="password" id="dash-pwd-new" placeholder="New Dashboard Password">
+        <button class="btn-primary" onclick="changeDashboardPassword()">Change Dashboard Password</button>
+        <p id="dash-pwd-msg" class="msg hidden"></p>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>Add Userbot</title>
+<link rel="stylesheet" href="style.css" />
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+</head>
+<body>
+<div class="app">
+
+  <div class="progress" id="progress">
+    <span class="dot active" data-step="credentials"></span>
+    <span class="dot" data-step="connect"></span>
+    <span class="dot" data-step="code"></span>
+    <span class="dot" data-step="success"></span>
+  </div>
+
+  <!-- Step: API credentials -->
+  <section class="step active" data-step="credentials">
+    <h1>API Credentials</h1>
+    <p class="hint">Grab these from <a href="https://my.telegram.org/apps" target="_blank" rel="noopener">my.telegram.org/apps</a> using the phone number of the account you want to add.</p>
+    <div class="field">
+      <label for="apiId">API ID</label>
+      <input id="apiId" type="number" inputmode="numeric" placeholder="e.g. 1234567" />
+    </div>
+    <div class="field">
+      <label for="apiHash">API Hash</label>
+      <input id="apiHash" type="text" placeholder="e.g. 0123456789abcdef0123456789abcdef" autocapitalize="off" autocorrect="off" spellcheck="false" />
+    </div>
+    <p class="error" data-error="credentials"></p>
+  </section>
+
+  <!-- Step: connect (phone or session string) -->
+  <section class="step" data-step="connect">
+    <h1>Connect Account</h1>
+    <div class="segmented" id="connectMode">
+      <button type="button" class="segment active" data-mode="phone">Phone Number</button>
+      <button type="button" class="segment" data-mode="session">Session String</button>
+    </div>
+
+    <div class="field" data-mode-panel="phone">
+      <label for="phone">Phone Number</label>
+      <input id="phone" type="tel" placeholder="+923001234567" />
+      <p class="hint">We'll text a login code to this number.</p>
+    </div>
+
+    <div class="field hidden" data-mode-panel="session">
+      <label for="session">Session String</label>
+      <textarea id="session" rows="4" placeholder="Paste an existing session string…" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea>
+      <p class="hint">Skips login entirely — connects instantly using a session generated elsewhere.</p>
+    </div>
+
+    <p class="error" data-error="connect"></p>
+  </section>
+
+  <!-- Step: login code -->
+  <section class="step" data-step="code">
+    <h1>Enter Login Code</h1>
+    <p class="hint">Telegram sent a login code to <strong id="codePhone"></strong>. Enter it below.</p>
+    <div class="field">
+      <label for="code">Login Code</label>
+      <input id="code" type="text" inputmode="numeric" autocomplete="one-time-code" placeholder="12345" />
+    </div>
+    <p class="error" data-error="code"></p>
+    <button type="button" class="text-btn" id="resendCode">Didn't get it? Resend code</button>
+  </section>
+
+  <!-- Step: 2FA (shown only if the account requires it) -->
+  <section class="step" data-step="twofa">
+    <h1>Two-Factor Password</h1>
+    <p class="hint">This account has Two-Step Verification enabled. Enter your cloud password to finish connecting.</p>
+    <div class="field">
+      <label for="twoFa">Password</label>
+      <input id="twoFa" type="password" placeholder="Cloud password" />
+    </div>
+    <p class="error" data-error="twofa"></p>
+  </section>
+
+  <!-- Step: success -->
+  <section class="step" data-step="success">
+    <div class="success-badge">✓</div>
+    <h1>Account Connected</h1>
+    <p class="hint" id="successDetail"></p>
+    <button type="button" class="text-btn" id="addAnother">Add another account</button>
+  </section>
+
+  <div class="banner" id="banner"></div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
